@@ -1,43 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Circle, Square, Download, FileText, RefreshCw, Video } from 'lucide-react';
+import { Circle, Square, Download, RefreshCw, Video } from 'lucide-react';
 import { CaptureSourceInfo } from '../types';
-import { TranscriptChunk } from '../lib/useWhisper';
 
-interface RecorderViewProps {
-  onTranscribeAudio: (
-    audio: Float32Array,
-    returnTimestamps?: boolean,
-  ) => Promise<{ text: string; chunks: TranscriptChunk[] }>;
-}
-
-async function decodeTo16kMono(blob: Blob): Promise<Float32Array> {
-  const arrayBuffer = await blob.arrayBuffer();
-  const audioCtx = new AudioContext();
-  try {
-    const decoded = await audioCtx.decodeAudioData(arrayBuffer);
-    const targetRate = 16000;
-    const frameCount = Math.ceil(decoded.duration * targetRate);
-    const offline = new OfflineAudioContext(1, frameCount, targetRate);
-    const source = offline.createBufferSource();
-    source.buffer = decoded;
-    source.connect(offline.destination);
-    source.start(0);
-    const rendered = await offline.startRendering();
-    return rendered.getChannelData(0);
-  } finally {
-    await audioCtx.close();
-  }
-}
-
-export const RecorderView: React.FC<RecorderViewProps> = ({ onTranscribeAudio }) => {
+export const RecorderView: React.FC = () => {
   const [sources, setSources] = useState<CaptureSourceInfo[]>([]);
   const [selectedSourceId, setSelectedSourceId] = useState<string>('');
   const [includeMic, setIncludeMic] = useState(true);
   const [recording, setRecording] = useState(false);
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
-  const [transcript, setTranscript] = useState<string>('');
-  const [transcribing, setTranscribing] = useState(false);
   const [statusNote, setStatusNote] = useState<string>('');
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -62,7 +33,6 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onTranscribeAudio })
   const startRecording = async () => {
     if (!selectedSourceId) return;
     setStatusNote('');
-    setTranscript('');
     if (recordedUrl) URL.revokeObjectURL(recordedUrl);
     setRecordedBlob(null);
     setRecordedUrl(null);
@@ -125,22 +95,6 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onTranscribeAudio })
     if (savedPath) setStatusNote(`Saved to ${savedPath}`);
   };
 
-  const handleTranscribe = async () => {
-    if (!recordedBlob) return;
-    setTranscribing(true);
-    setStatusNote('Decoding audio and running local Whisper…');
-    try {
-      const pcm = await decodeTo16kMono(recordedBlob);
-      const result = await onTranscribeAudio(pcm, true);
-      setTranscript(result.text || '(No speech detected)');
-      setStatusNote('Local transcript complete.');
-    } catch (err) {
-      setStatusNote(err instanceof Error ? err.message : String(err));
-    } finally {
-      setTranscribing(false);
-    }
-  };
-
   return (
     <div className="recorder-root">
       <div className="recorder-toolbar">
@@ -184,16 +138,10 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onTranscribeAudio })
         )}
 
         {recordedBlob && (
-          <>
-            <button className="btn-pill" onClick={handleSave}>
-              <Download size={14} />
-              <span>Save .webm</span>
-            </button>
-            <button className="btn-pill active-green" onClick={handleTranscribe} disabled={transcribing}>
-              <FileText size={14} />
-              <span>{transcribing ? 'Transcribing…' : 'Whisper Transcript'}</span>
-            </button>
-          </>
+          <button className="btn-pill active-green" onClick={handleSave}>
+            <Download size={14} />
+            <span>Save .webm</span>
+          </button>
         )}
       </div>
 
@@ -205,14 +153,7 @@ export const RecorderView: React.FC<RecorderViewProps> = ({ onTranscribeAudio })
         ) : (
           <div className="preview-placeholder">
             <Video size={28} />
-            <p>Select a screen or window above and click Record. Your Notch teleprompter stays invisible in the recording.</p>
-          </div>
-        )}
-
-        {transcript && (
-          <div className="transcript-box">
-            <h4>Local Whisper Transcript</h4>
-            <p>{transcript}</p>
+            <p>Select a screen or window above and click Record. Local Notch stays invisible in the recording.</p>
           </div>
         )}
       </div>

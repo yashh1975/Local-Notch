@@ -11,7 +11,6 @@ import {
   Minus,
 } from 'lucide-react';
 import { ScriptItem, WindowStatus } from './types';
-import { useWhisper } from './lib/useWhisper';
 import { TeleprompterView } from './components/TeleprompterView';
 import { ScriptLibrary } from './components/ScriptLibrary';
 import { RecorderView } from './components/RecorderView';
@@ -52,8 +51,6 @@ export const App: React.FC = () => {
     clickThrough: false,
     alwaysOnTop: true,
   });
-
-  const whisper = useWhisper();
 
   const activeScript = useMemo(
     () => scripts.find((s) => s.id === activeScriptId) ?? scripts[0],
@@ -230,9 +227,7 @@ export const App: React.FC = () => {
           />
         )}
 
-        {tab === 'recorder' && (
-          <RecorderView onTranscribeAudio={(audio, ts) => whisper.transcribe(audio, ts)} />
-        )}
+        {tab === 'recorder' && <RecorderView />}
       </main>
     </div>
   );

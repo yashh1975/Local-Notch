@@ -16,13 +16,13 @@
 
 ---
 
-**Floating top-center teleprompter, 0%–100% transparent overlay, PDF/DOC/DOCX/TXT script importing, local screen + mic recording, and offline Whisper transcription — 100% free, on your own Windows PC.**
+**Floating top-center teleprompter, 0%–100% transparent overlay, PDF/DOC/DOCX/TXT script importing, and local screen + mic recording — 100% free, on your own Windows PC.**
 
 **Works offline. No cloud leaks. No tracking. No ads. No subscription fees. Zero accounts required.**
 
 <p align="center">
   <a href="https://github.com/yashh1975/Local-Notch/raw/main/release/Local%20Notch%20Setup%201.0.0.exe">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20WINDOWS%20SETUP%20(.EXE)-248%20MB-blue?style=for-the-badge&logo=windows" alt="Download for Windows" />
+    <img src="https://img.shields.io/badge/%E2%AC%87%20WINDOWS%20SETUP%20(.EXE)-137.6%20MB-blue?style=for-the-badge&logo=windows" alt="Download for Windows" />
   </a>
   &nbsp;&nbsp;
   <a href="#what-it-does">
@@ -50,9 +50,8 @@
   * Import scripts directly from **`.pdf`**, **`.doc`**, **`.docx`**, **`.txt`**, and **`.md`** files via file picker or drag-and-drop.
   * Edit, organize, and switch scripts locally with automatic word count and speaking-time estimates, persisted in `%APPDATA%\notch-local\scripts.json`.
 
-* **Local Screen Recorder & Offline Whisper Transcript**:
+* **Local Screen Recorder**:
   * Enumerates your Windows screens and application windows (`desktopCapturer`) and records screen + microphone audio locally to `.webm`.
-  * Includes one-click **Whisper Transcript** running locally via `@huggingface/transformers` (`Xenova/whisper-tiny.en`) to transcribe saved recordings offline.
 
 * **Stealth Window & Tray Controls**:
   * **Hide from Taskbar & Alt+Tab**: Toggle instantly with `Ctrl+Shift+Tab`.
@@ -105,7 +104,7 @@ Press **`Ctrl + Shift + H`** or click the **Local Notch** waveform icon in the *
 
 <br>
 
-**No.** The teleprompter, PDF/DOC/DOCX/TXT importer, and screen recorder work 100% offline. If you use **Whisper Transcript** in the Recorder tab for the first time, it caches the Whisper model locally for offline reuse afterward.
+**Yes, 100% offline.** The teleprompter, PDF/DOC/DOCX/TXT importer, and screen recorder run entirely on your local machine with no network requests.
 </details>
 
 ---
@@ -115,7 +114,6 @@ Press **`Ctrl + Shift + H`** or click the **Local Notch** waveform icon in the *
 * **Desktop Framework**: Electron 45 (Context Isolation, `WDA_EXCLUDEFROMCAPTURE`, Global Shortcuts, System Tray, `desktopCapturer`)
 * **Frontend**: React 19, TypeScript, Vite 8, Lucide Icons
 * **Document Parsers**: `pdf-parse` (`.pdf`), `word-extractor` & `mammoth` (`.doc`, `.docx`), Node `fs` (`.txt`, `.md`)
-* **Offline AI Transcription**: `@huggingface/transformers` (`Xenova/whisper-tiny.en` in a dedicated Web Worker)
 * **Packaging**: `electron-builder` with custom multi-resolution `.ico` and NSIS Windows installer
 
 ---
